@@ -16,8 +16,7 @@ services:
     restart: always
     networks:
       - gestion_network
-    ports:
-      - "9200:9200"
+    # Sin puertos publicados: el manager y el dashboard llegan por gestion_network.
     environment:
       - "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"
     #  - INDEXER_USERNAME=${INDEXER_USERNAME}
@@ -69,11 +68,11 @@ services:
     restart: always
     networks:
       - gestion_network
+    # Solo los puertos de los agentes. La API (55000) la usan el dashboard y
+    # wazuh-init por gestion_network; no hay <remote> syslog en ossec.conf (514).
     ports:
       - "1514:1514"
       - "1515:1515"
-      - "514:514/udp"
-      - "55000:55000"
     environment:
       - INDEXER_URL=https://wazuh.indexer:9200
       - INDEXER_USERNAME=${INDEXER_USERNAME}

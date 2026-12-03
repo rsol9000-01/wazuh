@@ -28,8 +28,8 @@ Docker Compose deployment of Wazuh (single-node) to watch the security of [datab
 flowchart LR
   subgraph GESTION["srv-gestion · monitoring server"]
     IDX[("wazuh.indexer<br/>:9200")]
-    MGR["wazuh.manager<br/>1514 events · 1515 enrollment<br/>514/udp syslog · 55000 API"]
-    DSH["wazuh.dashboard<br/>:6443"]
+    MGR["wazuh.manager<br/>1514 events · 1515 enrollment<br/>55000 API (internal network only)"]
+    DSH["wazuh.dashboard<br/>through Traefik :443"]
     INIT["wazuh-init<br/>(runs once)"]
     AG4["wazuh.agent<br/>group monitoring"]
   end
@@ -61,7 +61,7 @@ cp .env.example .env     # replace every "CAMBIAR" (see below)
 sudo ./scripts/wazuh-dev.sh server
 ```
 
-The frontend is at `https://<server>:6443`, with user `MY_USERNAME` and password `MY_PASSWORD` from `.env`. The certificate is self-signed, so the browser shows a warning the first time.
+The frontend is at `https://<WAZUH_WEB_HOST>`, behind Traefik and only for the IPs in `WAZUH_ALLOWED_IPS`, with user `MY_USERNAME` and password `MY_PASSWORD` from `.env`.
 
 ### How to
 
@@ -80,10 +80,9 @@ The frontend is at `https://<server>:6443`, with user `MY_USERNAME` and password
 | --- | --- |
 | `1514/tcp` | Agent events |
 | `1515/tcp` | Agent enrollment |
-| `514/udp` | Syslog |
-| `55000/tcp` | Manager API |
-| `9200/tcp` | Indexer API |
-| `6443/tcp` | Web frontend (HTTPS) |
+| `443/tcp` | Web frontend, through Traefik (published by the Traefik compose, not this one) |
+
+The manager API (`55000`) and the indexer API (`9200`) are not published: the dashboard, the manager and `wazuh-init` reach them over the internal `gestion_network`. `514/udp` is not published either, because the manager receives no remote syslog (there is no `<remote>` of type `syslog` in `ossec.conf`).
 
 #### Synchronize the clock
 
@@ -529,7 +528,7 @@ Check these points before moving databus and infobus to production. A new domain
 - **Healthchecks without credentials:** Docker publishes each healthcheck command in its events and Wazuh stores those events in the alerts, so a password in a healthcheck ends up in the dashboard. The indexer healthcheck only checks that the port answers.
 - **Docker socket:** agents mount it read-only to read container logs. That grants significant host access; rule 100122 alerts if the socket changes.
 - **Certificates:** they are self-signed, for communication between the indexer, the manager and the dashboard. To expose the frontend outside the internal network, put a proxy with a valid certificate in front.
-- **Firewall:** open `1514/tcp` and `1515/tcp` only to the agents, and `6443/tcp`, `55000/tcp` and `9200/tcp` only to the management network.
+- **Firewall:** open `1514/tcp` and `1515/tcp` only to the agents, and `443/tcp` (Traefik) only to the management network. Docker publishes ports above UFW, so anything not listed under `ports:` is not exposed even if the firewall allows it.
 - **Pinned versions:** every image is pinned to `4.14.5`. Change them on purpose and test before.
 
 ## Documentation

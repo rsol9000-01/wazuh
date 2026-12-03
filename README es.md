@@ -28,8 +28,8 @@ Despliegue con Docker Compose de Wazuh (single-node) para vigilar la seguridad d
 flowchart LR
   subgraph GESTION["srv-gestion · servidor de monitoreo"]
     IDX[("wazuh.indexer<br/>:9200")]
-    MGR["wazuh.manager<br/>1514 eventos · 1515 enrolamiento<br/>514/udp syslog · 55000 API"]
-    DSH["wazuh.dashboard<br/>:6443"]
+    MGR["wazuh.manager<br/>1514 eventos · 1515 enrolamiento<br/>55000 API (solo red interna)"]
+    DSH["wazuh.dashboard<br/>por Traefik :443"]
     INIT["wazuh-init<br/>(una sola vez)"]
     AG4["wazuh.agent<br/>grupo monitoring"]
   end
@@ -61,7 +61,7 @@ cp .env.example .env     # reemplazar todos los "CAMBIAR" (ver abajo)
 sudo ./scripts/wazuh-dev.sh server
 ```
 
-La interfaz queda en `https://<servidor>:6443`, con el usuario `MY_USERNAME` y la contraseña `MY_PASSWORD` del `.env`. El certificado es autofirmado, así que el navegador muestra una advertencia la primera vez.
+La interfaz queda en `https://<WAZUH_WEB_HOST>`, detrás de Traefik y solo para las IP de `WAZUH_ALLOWED_IPS`, con el usuario `MY_USERNAME` y la contraseña `MY_PASSWORD` del `.env`.
 
 ### How to
 
@@ -80,10 +80,9 @@ La interfaz queda en `https://<servidor>:6443`, con el usuario `MY_USERNAME` y l
 | --- | --- |
 | `1514/tcp` | Eventos de los agentes |
 | `1515/tcp` | Enrolamiento de agentes |
-| `514/udp` | Syslog |
-| `55000/tcp` | API del manager |
-| `9200/tcp` | API del indexer |
-| `6443/tcp` | Interfaz web (HTTPS) |
+| `443/tcp` | Interfaz web, por Traefik (lo publica el compose de Traefik, no este) |
+
+La API del manager (`55000`) y la del indexer (`9200`) no se publican: el dashboard, el manager y `wazuh-init` las usan por la red interna `gestion_network`. Tampoco se publica `514/udp`, porque el manager no recibe syslog remoto (no hay un `<remote>` de tipo `syslog` en `ossec.conf`).
 
 #### Sincronizar el reloj
 
@@ -529,7 +528,7 @@ Revisar estos puntos antes de pasar databus e infobus a producción. Un dominio 
 - **Healthchecks sin credenciales:** Docker publica el comando de cada healthcheck en sus eventos y Wazuh guarda esos eventos en las alertas, así que una contraseña en un healthcheck termina en el dashboard. El healthcheck del indexador solo revisa que el puerto responda.
 - **Socket de Docker:** los agentes lo montan en modo solo lectura para leer los registros de los contenedores. Eso da mucho acceso al host; la regla 100122 avisa si el socket cambia.
 - **Certificados:** son autofirmados, para la comunicación entre el indexer, el manager y el dashboard. Para exponer la interfaz fuera de la red interna, poner delante un proxy con un certificado válido.
-- **Firewall:** abrir `1514/tcp` y `1515/tcp` solo para los agentes, y `6443/tcp`, `55000/tcp` y `9200/tcp` solo para la red de administración.
+- **Firewall:** abrir `1514/tcp` y `1515/tcp` solo para los agentes, y `443/tcp` (Traefik) solo para la red de administración. Docker publica los puertos por encima de UFW, así que lo que no está en `ports:` no queda expuesto aunque el firewall lo permita.
 - **Versiones fijas:** todas las imágenes están fijadas en `4.14.5`. Cambiarlas solo a propósito y probarlas antes.
 
 ## Documentación
