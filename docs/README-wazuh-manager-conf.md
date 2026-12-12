@@ -135,7 +135,7 @@ They use the range reserved for local rules (100100 and up), in the `simovilab` 
 | 100111 | 5 | 100100 | Malformed event sent to the dead-letter queue |
 | 100112 | 9 | 10 × 100111 in 600 s | Producer sending malformed events continuously |
 | 100109 | 6 | 100100 | databus cloned code from GitHub at startup |
-| 100120 | 12 | FIM 550, 553, 554 | A `.env` or `compose.prod.yml` changed |
+| 100120 | 12 | FIM 550, 553, 554 | A `.env`, `compose.prod.yml` (databus, infobus) or `docker-compose.yml` (srv-gestion) changed |
 | 100121 | 10 | FIM 550, 553, 554 | The GTFS published by databus changed |
 | 100122 | 12 | FIM 550, 554 | The Docker socket changed |
 | 100130 | 0 | JSON decoder, fields `entryPointName` and `ClientHost` | Base: any request in the Traefik access log. Raises no alert |

@@ -365,7 +365,7 @@ Están en el rango reservado para reglas locales (100100 en adelante). Las descr
 | 100111 | 5 | infobus: malformed update event sent to the dead-letter queue | Evento mal formado enviado a la cola de descarte |
 | 100112 | 9 | infobus: producer is continuously sending malformed events | 10 eventos mal formados en 600 s |
 | 100109 | 6 | databus: code cloned from GitHub during a cold start | databus clonó código de GitHub al arrancar |
-| 100120 | 12 | Deployment configuration or secrets changed | Cambió un `.env` o `compose.prod.yml` |
+| 100120 | 12 | Deployment configuration or secrets changed | Cambió un `.env`, `compose.prod.yml` (databus, infobus) o `docker-compose.yml` (srv-gestion) |
 | 100121 | 10 | databus: published GTFS Schedule changed | Cambió el GTFS que publica databus |
 | 100122 | 12 | Docker socket changed | Cambió el socket de Docker |
 | 100130 | 0 | Traefik: request in the access log | Base: cualquier petición a Traefik (`/home/traefik/logs/access.log`). No genera alerta |

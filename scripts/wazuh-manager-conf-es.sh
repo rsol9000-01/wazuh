@@ -391,10 +391,10 @@ LOCAL_RULES=$(cat <<'XML'
     <group>supply_chain,</group>
   </rule>
 
-  <!-- R8: cambio en configuracion o secretos -->
+  <!-- R8: cambio en configuracion o secretos (databus/infobus: .env, compose.prod.yml; srv-gestion: .env, docker-compose.yml) -->
   <rule id="100120" level="12">
     <if_sid>550,553,554</if_sid>
-    <field name="file">.env|compose.prod.yml</field>
+    <field name="file">.env|compose.prod.yml|docker-compose.yml</field>
     <description>Cambio en configuracion o secretos del despliegue</description>
     <group>syscheck,</group>
   </rule>
